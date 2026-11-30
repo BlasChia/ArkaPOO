@@ -24,15 +24,20 @@ private:
 
     Jugador jugador;
     
-    Proyectil* proyectil = nullptr;
+    Proyectil* proyectiles[maxProyectiles];
     Bloque* bloques[maxBloques];
     int puntaje;
     int estado;
 
     void Inicializar() {
 
-        delete proyectil;
-        proyectil = nullptr;
+        for (int i = 0; i < maxProyectiles; i++) {
+
+            delete proyectiles[i];
+            proyectiles[i] = nullptr;
+
+        }
+
         for (int i = 0; i < maxBloques; i++) {
 
             delete bloques[i];
@@ -89,14 +94,14 @@ private:
 
     }
 
-    void ImpactoProyConBloques() {
+    void ImpactoProyConBloques(Proyectil* proy) {
 
         for (int i = 0; i < maxBloques; i++) {
 
             if (bloques[i] == nullptr) continue;
-            if (!proyectil->ImpactaCon(bloques[i]->ObtRectangulo())) continue;
+            if (!proy->ImpactaCon(bloques[i]->ObtRectangulo())) continue;
 
-            proyectil->ReboteEnBloque(bloques[i]->ObtRectangulo());
+            proy->ReboteEnBloque(bloques[i]->ObtRectangulo());
             bloques[i]->EsImpactado();
 
             if (!bloques[i]->Activo()) {
@@ -113,29 +118,43 @@ private:
 
     }
 
+    int CantProyectiles() {
+
+        int cantidad = 0;
+        for (int i = 0; i < maxProyectiles; i++)
+            if (proyectiles[i] != nullptr) cantidad++;
+        return cantidad;
+
+    }
+
     void ActualizarJuego() {
+
+        if (IsKeyPressed(KEY_SPACE)) NuevoProyectil();
 
         jugador.Actualizar();
 
-        if (proyectil != nullptr) {
+        for (int i = 0; i < maxProyectiles; i++) {
 
-            proyectil->Actualizar();
+            Proyectil* proy = proyectiles[i];
+            if (proy == nullptr) continue;
 
-            if (proyectil->ImpactaCon(jugador.ObtRectangulo()))
-                proyectil->ReboteEnJugador(jugador.ObtRectangulo());
+            proy->Actualizar();
 
-            ImpactoProyConBloques();
+            if (proy->ImpactaCon(jugador.ObtRectangulo()))
+                proy->ReboteEnJugador(jugador.ObtRectangulo());
 
-            if (!proyectil->Activo()) {
+            ImpactoProyConBloques(proy);
 
-                delete proyectil;
-                proyectil = nullptr;
+            if (!proy->Activo()) {
+
+                delete proy;
+                proyectiles[i] = nullptr;
 
             }
 
         }
 
-        if (proyectil == nullptr) estado = estDerrota;
+        if (CantProyectiles() == 0) estado = estDerrota;
 
         else if (!HayBloques()) estado = estVictoria;
 
@@ -144,9 +163,13 @@ private:
     void DibujarJuego() {
 
         jugador.Dibujar();
-        if (proyectil != nullptr) proyectil->Dibujar();
+
+        for (int i = 0; i < maxProyectiles; i++)
+            if (proyectiles[i] != nullptr) proyectiles[i]->Dibujar();
+        
         for (int i = 0; i < maxBloques; i++)
             if (bloques[i] != nullptr) bloques[i]->Dibujar();
+        
         DrawText(TextFormat("Puntos: %d", puntaje), 10, 10, 20, WHITE);
 
     }
@@ -172,13 +195,15 @@ public:
 
     Juego() {
 
+        for (int i = 0; i < maxProyectiles; i++) proyectiles[i] = nullptr;
         for (int i = 0; i < maxBloques; i++) bloques[i] = nullptr;
         Inicializar();
+
     }
 
     ~Juego() {
 
-        delete proyectil;
+        for (int i = 0; i < maxProyectiles; i++) delete proyectiles[i];
         for (int i = 0; i < maxBloques; i++) delete bloques[i];
 
     }
@@ -204,9 +229,17 @@ public:
     void NuevoProyectil() {
 
         Rectangle rectJugador = jugador.ObtRectangulo();
-        float apertura = (float)GetRandomValue(-50, 50);
-        proyectil = new Proyectil(rectJugador.x + rectJugador.width / 2, rectJugador.y - radioProyectil - 1, apertura);
-        return;
+        for (int i = 0; i < maxProyectiles; i++) {
+
+            if (proyectiles[i] == nullptr) {
+
+                float apertura = (float)GetRandomValue(-50, 50);
+                proyectiles[i] = new Proyectil(rectJugador.x + rectJugador.width / 2, rectJugador.y - radioProyectil - 1, apertura);
+                return;
+
+            }
+
+        }
 
     }
 
