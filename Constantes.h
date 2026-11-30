@@ -18,3 +18,6 @@ const int maxBloques = filasBloques * columBloques;
 const int estJugando = 0;
 const int estVictoria = 1;
 const int estDerrota = 2;
+
+const float velBonus = 150;
+const int maxBonus = 10;

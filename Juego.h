@@ -7,13 +7,15 @@
 #include "Bloque1HP.h"
 #include "Bloque3HP.h"
 #include "BloqueIndest.h"
+#include "Bonus.h"
+#include "DobleProyBonus.h"
 
 const char* const Nivel1[filasBloques] = {
 
     "1331111331",
-    "1111001111",
+    "11B1001111",
     "3311111133",
-    "0111111110",
+    "011B111B10",
     "1111111111"
 
 };
@@ -23,11 +25,11 @@ class Juego {
 private:
 
     Jugador jugador;
-    
     Proyectil* proyectiles[maxProyectiles];
     Bloque* bloques[maxBloques];
     int puntaje;
     int estado;
+    Bonus* bonus[maxBonus];
 
     void Inicializar() {
 
@@ -42,6 +44,13 @@ private:
 
             delete bloques[i];
             bloques[i] = nullptr;
+
+        }
+
+        for (int i = 0; i < maxBonus; i++) {
+
+            delete bonus[i];
+            bonus[i] = nullptr;
 
         }
 
@@ -83,6 +92,8 @@ private:
                     break;
                     case '0': bloques[i] = new BloqueIndest(xBloque, yBloque);
                     break;
+                    case 'B': bloques[i] = new Bloque1HP(xBloque, yBloque, true);
+                    break;
                     default: bloques[i] = nullptr;
                     break;
                      
@@ -107,6 +118,13 @@ private:
             if (!bloques[i]->Activo()) {
 
                 puntaje += bloques[i]->ObtPuntos();
+                if (bloques[i]->EsBonus()) {
+
+                    Rectangle rect = bloques[i]->ObtRectangulo();
+                    BonusNuevo(rect.x + rect.width / 2, rect.y + rect.height / 2);
+
+                }
+
                 delete bloques[i];
                 bloques[i] = nullptr;
 
@@ -127,9 +145,22 @@ private:
 
     }
 
-    void ActualizarJuego() {
+    void BonusNuevo(float x, float y) {
 
-        if (IsKeyPressed(KEY_SPACE)) NuevoProyectil();
+        for (int i = 0; i < maxBonus; i++) {
+
+            if (bonus[i] == nullptr) {
+
+                bonus[i] = new DobleProyBonus(x, y);
+                return;
+
+            }
+
+        }
+
+    }
+
+    void ActualizarJuego() {
 
         jugador.Actualizar();
 
@@ -154,6 +185,28 @@ private:
 
         }
 
+        for (int i = 0; i < maxBonus; i++) {
+
+            if (bonus[i] == nullptr) continue;
+
+            bonus[i]->Actualizar();
+
+            if (CheckCollisionRecs(bonus[i]->ObtRectangulo(), jugador.ObtRectangulo())) {
+
+                bonus[i]->Aplicar(this);
+                bonus[i]->Desactivar();
+
+            }
+
+            if (!bonus[i]->Activo()) {
+
+                delete bonus[i];
+                bonus[i] = nullptr;
+
+            }
+
+        }
+
         if (CantProyectiles() == 0) estado = estDerrota;
 
         else if (!HayBloques()) estado = estVictoria;
@@ -170,6 +223,9 @@ private:
         for (int i = 0; i < maxBloques; i++)
             if (bloques[i] != nullptr) bloques[i]->Dibujar();
         
+        for (int i = 0; i < maxBonus; i++)
+            if (bonus[i] != nullptr) bonus[i]->Dibujar();
+
         DrawText(TextFormat("Puntos: %d", puntaje), 10, 10, 20, WHITE);
 
     }
@@ -197,6 +253,7 @@ public:
 
         for (int i = 0; i < maxProyectiles; i++) proyectiles[i] = nullptr;
         for (int i = 0; i < maxBloques; i++) bloques[i] = nullptr;
+        for (int i = 0; i < maxBonus; i++) bonus[i] = nullptr;
         Inicializar();
 
     }
@@ -205,6 +262,7 @@ public:
 
         for (int i = 0; i < maxProyectiles; i++) delete proyectiles[i];
         for (int i = 0; i < maxBloques; i++) delete bloques[i];
+        for (int i = 0; i < maxBonus; i++) delete bonus[i];
 
     }
 
@@ -244,3 +302,9 @@ public:
     }
 
 };
+
+void DobleProyBonus::Aplicar(Juego* juego) {
+
+    juego->NuevoProyectil();
+
+}
