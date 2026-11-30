@@ -21,7 +21,7 @@ class BloqueIndest : public Bloque {
 
         }
 
-        bool EsDestructible() {
+        bool EsDestructible() override {
 
             return false;
 

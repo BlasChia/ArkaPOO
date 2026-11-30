@@ -230,6 +230,19 @@ private:
 
     }
 
+    void DibujarInicio() {
+
+        DrawText("ArkaPOO", (anchoP - MeasureText("ArkaPOO", 70)) / 2, 110, 70, SKYBLUE);
+        DrawText("Alumno: Blas Ignacio Chiapero", 226, 210, 24, RAYWHITE);
+        DrawText("Instrucciones :", 318, 280, 22, YELLOW);
+        DrawText("A / D: Movimiento de la Paleta", 246, 315, 20, LIGHTGRAY);
+        DrawText("Deberás romper todos los bloques sin dejar caer las pelotas", 85, 345, 20, LIGHTGRAY);
+        DrawText("Bloques con Borde Naranja = Bonus Doble", 184, 375, 20, LIGHTGRAY);
+        DrawText("Bloques Grises = Indestructibles", 232, 405, 20, LIGHTGRAY);
+        DrawText("Comienza al presionar ENTER", 224, 480, 24, GREEN);
+
+    }
+
     void DibujarPantFinal() {
 
         const char* titulo = "Derrota";
@@ -243,7 +256,7 @@ private:
 
         DrawText(titulo, (anchoP - MeasureText(titulo, 60)) / 2, 200, 60, color);
         DrawText(TextFormat("Puntos: %d", puntaje), 330, 300, 30, WHITE);
-        DrawText("Presiona R Para Reiniciar", 250, 380, 25, LIGHTGRAY);
+        DrawText("Presiona R Para Reiniciar", 242, 380, 25, LIGHTGRAY);
 
     }
 
@@ -255,6 +268,7 @@ public:
         for (int i = 0; i < maxBloques; i++) bloques[i] = nullptr;
         for (int i = 0; i < maxBonus; i++) bonus[i] = nullptr;
         Inicializar();
+        estado = estInicio;
 
     }
 
@@ -268,7 +282,13 @@ public:
 
     void Actualizar() {
 
-        if (estado == estJugando) ActualizarJuego();
+        if (estado == estInicio) {
+
+            if (IsKeyPressed(KEY_ENTER)) estado = estJugando;
+
+        }
+
+        else if (estado == estJugando) ActualizarJuego();
 
         else if (IsKeyPressed(KEY_R)) Inicializar();
 
@@ -278,7 +298,8 @@ public:
 
         BeginDrawing();
         ClearBackground(BLACK);
-        if (estado == estJugando) DibujarJuego();
+        if (estado == estInicio) DibujarInicio();
+        else if (estado == estJugando) DibujarJuego();
         else DibujarPantFinal();
         EndDrawing();
 
